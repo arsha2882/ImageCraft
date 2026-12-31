@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">ImageCraft</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_undo">Undo</string>
+    <string name="cd_redo">Redo</string>
+    <string name="cd_save">Save project</string>
+    <string name="cd_export">Export image</string>
+    <string name="cd_layers">Layers panel</string>
+    <string name="cd_fit_screen">Fit canvas to screen</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_visibility_toggle">Toggle layer visibility</string>
+    <string name="cd_lock_toggle">Toggle layer lock</string>
+    <string name="cd_move_up">Move layer up</string>
+    <string name="cd_move_down">Move layer down</string>
+    <string name="cd_duplicate_layer">Duplicate layer</string>
+    <string name="cd_delete_layer">Delete layer</string>
+    <string name="cd_app_logo">ImageCraft logo</string>
+    <string name="cd_voice_typing">Voice typing</string>
+    <string name="action_new_project">New Project</string>
+    <string name="action_open_photo">Open Photo</string>
+    <string name="action_save">Save</string>
+    <string name="action_export">Export</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_create">Create</string>
+    <string name="action_share">Share</string>
+    <string name="action_save_gallery">Save to Gallery</string>
+    <string name="label_templates">Studio Templates</string>
+    <string name="label_recent_projects">Recent Projects</string>
+    <string name="label_empty_projects_title">No saved projects yet</string>
+    <string name="label_empty_projects_hint">Create a blank canvas, pick a photo, or open a layered template above to begin editing.</string>
+    <string name="label_layers">Layers</string>
+    <string name="label_opacity">Opacity</string>
+    <string name="label_blend_mode">Blend Mode</string>
+</resources>

@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#67737F" />
+  <title>WordCraft Keyboard (Standalone)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arima:wght@400;600;700&amp;family=Catamaran:wght@400;600;700&amp;family=Hind:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Kavivanar&amp;family=Lora:ital,wght@0,400;0,700;1,400&amp;family=Mandali&amp;family=Merriweather:wght@400;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Noto+Sans+Tamil:wght@400;600;700&amp;family=Noto+Sans+Telugu:wght@400;600;700&amp;family=Noto+Serif+Devanagari:wght@400;700&amp;family=Noto+Serif+Tamil:wght@400;700&amp;family=Noto+Serif+Telugu:wght@400;700&amp;family=Playfair+Display:wght@400;700&amp;family=Poppins:wght@400;600;700&amp;family=Ramabhadra&amp;family=Roboto:wght@400;500;700&amp;family=Rozha+One&amp;family=Tiro+Telugu&amp;display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --brand: #EA580C;
+    --brand-dark: #C2410C;
+    --brand-light: #FFF7ED;
+    --bg-app: #F3F2F1;
+    --bg-ribbon: #FFFFFF;
+    --bg-desk: #E6E6E6;
+    --bg-surface: #FFFFFF;
+    --bg-hover: #EDEBE9;
+    --bg-active: #FFEDD5;
+    --text-primary: #201F1E;
+    --text-secondary: #605E5C;
+    --border: #E1DFDD;
+    --border-strong: #C8C6C4;
+    --paper-bg: #FFFFFF;
+    --paper-text: #1F1F1F;
+    --shadow-page: 0 2px 10px rgba(0, 0, 0, 0.14), 0 0 1px rgba(0, 0, 0, 0.12);
+    --radius: 4px;
+    --font-ui: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  
+  :root {
+    --wc-theme-bg: #67737F;
+    --wc-theme-bg-dark: #59636D;
+    --wc-theme-ink: #FFFFFF;
+  }
+  .vkb-suggest-chip:active {
+    background-color: var(--wc-theme-bg) !important;
+    color: var(--wc-theme-ink) !important;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+    background: #F1F5F9;
+    color: #0F172A;
+    overflow: hidden;
+  }
+  .wck-bar {
+    height: 48px;
+    background: #67737F;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.16);
+  }
+  .wck-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+  }
+  .wck-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wck-btn {
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wck-btn:active {
+    background: rgba(255,255,255,0.3);
+  }
+  .wck-stage {
+    position: fixed;
+    top: 48px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 12px 320px;
+    overflow-y: auto;
+  }
+  #editor {
+    min-height: 160px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 17px;
+    line-height: 1.55;
+    outline: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  #editor:empty::before {
+    content: "Tap here and type with the WordCraft keyboard…";
+    color: #94A3B8;
+  }
+  .toast-wrap {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 3000;
+    pointer-events: none;
+  }
+  .toast {
+    background: #1E293B;
+    color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  }
+
+  /* === EXACT WORDCRAFT VIRTUAL KEYBOARD CSS (UNMODIFIED) === */
+  /* Transparent Floating Virtual Keyboard */
+  .vkb-window {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    transform: none;
+    width: 100vw;
+    max-width: 100vw;
+    box-sizing: border-box;
+    border-radius: 12px 12px 0 0;
+    padding: 4px 2px 3px;
+    z-index: 1250;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    user-select: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background: rgba(18, 22, 32, var(--vkb-alpha, 0.52));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    touch-action: none;
+  }
+  .vkb-window.open { display: flex; }
+  .vkb-suggest-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    touch-action: manipulation;
+    pointer-events: auto;
+    position: relative;
+    z-index: 5;
+  }
+  .vkb-suggest-bar::-webkit-scrollbar { display: none; }
+  .vkb-suggest-chip {
+    flex: 1 0 auto;
+    min-width: 64px;
+    max-width: 160px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(51, 65, 85, 0.62);
+    color: #F8FAFC;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .vkb-suggest-chip:active {
+    background: rgba(249, 115, 22, 0.8);
+    transform: scale(0.96);
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .vkb-suggest-bar { min-height: 26px; padding: 1px 3px; }
+    .vkb-suggest-chip { padding: 2px 8px; font-size: 13px; }
+  }
+  .vkb-grip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 4px;
+    cursor: grab;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 11px;
+    gap: 8px;
+  }
+  .vkb-grip:active { cursor: grabbing; }
+  .vkb-grip-bar {
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+  .vkb-alpha-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+  }
+  .vkb-alpha-wrap input { width: 64px; accent-color: #FB923C; cursor: pointer; }
+  .vkb-lang-btn {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.38);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .vkb-lang-btn:active { background: rgba(255,255,255,0.4); }
+  .tr-glass-popup {
+    position: fixed;
+    left: 50%;
+    top: 84px;
+    transform: translateX(-50%);
+    width: min(410px, 94vw);
+    z-index: 1380;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, var(--tr-alpha, 0.56));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    color: #FFFFFF;
+  }
+  .tr-glass-popup.open { display: flex; }
+  .tr-glass-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: grab; user-select: none; touch-action: none;
+  }
+  .tr-glass-title { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; }
+  .tr-glass-close {
+    background: rgba(255,255,255,0.18); border: none; color: #fff;
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 15px; line-height: 1;
+  }
+  .tr-glass-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tr-lang-pill {
+    flex: 1; min-width: 72px; padding: 5px 8px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+    color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .tr-lang-pill.active { background: #EA580C; border-color: #FDBA74; }
+  .tr-style-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  }
+  .tr-style-btn {
+    padding: 7px 8px; border-radius: 8px; text-align: left;
+    border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.10);
+    color: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 1px;
+  }
+  .tr-style-btn strong { font-size: 12px; }
+  .tr-style-btn span { font-size: 10px; opacity: 0.82; }
+  .tr-style-btn.active { background: rgba(234, 88, 12, 0.85); border-color: #FDBA74; }
+  .tr-glass-area {
+    width: 100%; box-sizing: border-box; min-height: 64px; max-height: 130px;
+    border-radius: 8px; padding: 8px 10px; font-size: 13px; resize: vertical;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+    color: #FFFFFF; outline: none;
+  }
+  .tr-glass-area::placeholder { color: rgba(255,255,255,0.68); }
+  .tr-glass-btn {
+    padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.16); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tr-glass-btn.primary { background: #EA580C; border-color: #FDBA74; }
+  .tr-glass-btn.mic-on { background: #DC2626; border-color: #FCA5A5; }
+  #trSpeakLang option { background: #0F172A; color: #fff; }
+  .fv-overlay {
+    position: fixed; inset: 0; z-index: 1400;
+    background: var(--bg-app); color: var(--text-primary);
+    display: none; flex-direction: column;
+  }
+  .fv-overlay.open { display: flex; }
+  .fv-topbar {
+    height: 48px; background: var(--brand); color: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 12px; flex-shrink: 0;
+  }
+  .fv-topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .fv-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fv-tabs {
+    display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+    background: var(--bg-ribbon); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .fv-body {
+    flex: 1; overflow: auto; padding: 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .fv-empty {
+    max-width: 440px; width: 100%; margin: 28px auto; text-align: center;
+    padding: 26px 20px; border: 2px dashed var(--border-strong); border-radius: 12px;
+    background: var(--bg-surface);
+  }
+  .fv-sheet-tabs { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; max-width: 1040px; }
+  .fv-sheet-tab {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: var(--bg-surface); color: var(--text-primary); font-size: 12px; cursor: pointer;
+  }
+  .fv-sheet-tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .fv-table-wrap {
+    width: 100%; max-width: 1040px; overflow: auto; background: #fff; color: #0F172A;
+    border: 1px solid var(--border-strong); border-radius: 8px;
+  }
+  .fv-table-wrap table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .fv-table-wrap th, .fv-table-wrap td {
+    border: 1px solid #CBD5E1; padding: 6px 10px; text-align: left; white-space: nowrap;
+  }
+  .fv-table-wrap tr:first-child td, .fv-table-wrap th {
+    background: #EFF6FF; font-weight: 700; color: #9A3412;
+  }
+  .fv-slide-card {
+    width: 100%; max-width: 780px; min-height: 360px; aspect-ratio: 16 / 9;
+    background: #FFFFFF; color: #0F172A; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.16); border: 1px solid #CBD5E1;
+    padding: 28px 34px; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px;
+    box-sizing: border-box; overflow: auto;
+  }
+  .fv-slide-card h2 { margin: 0; font-size: 22px; color: #EA580C; }
+  .fv-slide-card p { margin: 0; font-size: 14px; line-height: 1.5; }
+  .fv-pdf-canvas-wrap {
+    width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .fv-pdf-canvas-wrap canvas {
+    max-width: 100%; height: auto; background: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.16); border-radius: 4px;
+  }
+  .fv-ctrl-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .vc-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.38);
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .vc-toggle-btn.on { background: #16A34A; border-color: #86EFAC; }
+  .vc-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.65); flex-shrink: 0; }
+  .vc-toggle-btn.on .vc-dot { background: #fff; animation: vkbPulse 1s infinite; }
+  @keyframes vkbPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes aiGlowBlink {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 6px rgba(74,222,128,0.85), 0 0 14px rgba(34,197,94,0.75);
+      filter: drop-shadow(0 0 4px rgba(255,255,255,0.9));
+    }
+    50% {
+      opacity: 0.55;
+      box-shadow: 0 0 2px rgba(74,222,128,0.35), 0 0 6px rgba(34,197,94,0.25);
+      filter: drop-shadow(0 0 1px rgba(255,255,255,0.3));
+    }
+  }
+  #btnAiSettings.on {
+    background: #16A34A;
+    border-color: #86EFAC;
+    animation: aiGlowBlink 1.3s ease-in-out infinite;
+  }
+  .vc-status-bar {
+    position: fixed; top: 50px; left: 50%; transform: translateX(-50%);
+    z-index: 1250; display: none; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.94); color: #fff; font-size: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.2);
+    max-width: 92vw;
+  }
+  .vc-status-bar.open { display: flex; }
+  .vc-status-bar .vc-stop {
+    background: #DC2626; color: #fff; border: none; border-radius: 999px;
+    padding: 2px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .vkb-voice-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 10px; margin: 0 0 6px 0; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.9); color: #fff; font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .vkb-voice-bar.active { display: flex; }
+  .vkb-voice-dot { width: 8px; height: 8px; border-radius: 50%; background: #EF4444; flex-shrink: 0; animation: vkbPulse 1s infinite; }
+  .vkb-voice-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #E2E8F0; }
+  .vkb-voice-stop { background: #DC2626; color: #fff; border: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .wc-shape {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 140px; height: 90px; position: relative; vertical-align: middle;
+    margin: 6px; cursor: grab; box-sizing: border-box; user-select: none; touch-action: none;
+  }
+  .wc-shape svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .wc-shape-label {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 6px; font-size: 10.5pt; font-weight: 600; color: #fff;
+    pointer-events: none; outline: none; word-break: break-word;
+  }
+  .text-box-el, .callout-box, .equation-box, .wc-movable { position: relative; box-sizing: border-box; }
+  .wc-obj-overlay {
+    position: fixed; z-index: 1200; border: 2px solid #EA580C; pointer-events: none;
+    display: none; box-sizing: border-box; background: rgba(234, 88, 12, 0.04);
+  }
+  .wc-obj-handle {
+    position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    background: #FFFFFF; border: 2.5px solid #EA580C; pointer-events: auto;
+    touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.32); transform: translate(-50%, -50%);
+  }
+  .wc-obj-handle[data-dir="nw"] { left: 0%; top: 0%; cursor: nwse-resize; }
+  .wc-obj-handle[data-dir="n"]  { left: 50%; top: 0%; cursor: ns-resize; }
+  .wc-obj-handle[data-dir="ne"] { left: 100%; top: 0%; cursor: nesw-resize; }
+  .wc-obj-handle[data-dir="e"]  { left: 100%; top: 50%; cursor: ew-resize; }
+  .wc-obj-handle[data-dir="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+  .wc-obj-handle[data-dir="s"]  { left: 50%; top: 100%; cursor: ns-resize; }
+  .wc-obj-handle[data-dir="sw"] { left: 0%; top: 100%; cursor: nesw-resize; }
+  .wc-obj-handle[data-dir="w"]  { left: 0%; top: 50%; cursor: ew-resize; }
+  .wc-obj-rot-stem {
+    position: absolute; left: 50%; top: -28px; width: 2px; height: 28px;
+    background: #EA580C; transform: translateX(-50%); pointer-events: none;
+  }
+  .wc-obj-rot-knob {
+    position: absolute; left: 50%; top: -38px; width: 28px; height: 28px;
+    border-radius: 50%; background: #EA580C; color: #fff; border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    cursor: grab; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .wc-obj-toolbar {
+    position: fixed; z-index: 1210; display: none; align-items: center; flex-wrap: wrap;
+    gap: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.94);
+    color: #fff; font-size: 11px; box-shadow: 0 6px 18px rgba(0,0,0,0.3); max-width: 94vw;
+  }
+  .wc-obj-toolbar button {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24);
+    color: #fff; border-radius: 5px; padding: 3px 7px; font-size: 11px; cursor: pointer; white-space: nowrap;
+  }
+  .wc-obj-toolbar button.move-grip { background: #EA580C; border-color: #FB923C; cursor: grab; touch-action: none; }
+  .wc-obj-toolbar button.danger { background: #DC2626; border-color: #FCA5A5; }
+  .wc-obj-toolbar input[type="range"] { width: 72px; accent-color: #FB923C; }
+  .wc-obj-toolbar input[type="color"] { width: 22px; height: 22px; padding: 0; border: none; border-radius: 4px; cursor: pointer; background: transparent; }
+  .vkb-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+  .vkb-close:hover { background: rgba(255, 255, 255, 0.28); }
+
+  #vkbKeys {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+  }
+  .vkb-row {
+    display: flex;
+    justify-content: stretch;
+    gap: 2px;
+    width: 100%;
+  }
+  .vkb-key {
+    flex: 1;
+    min-width: 0;
+    height: 62px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(45, 52, 68, 0.56);
+    color: #FFFFFF;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.06s, background 0.1s;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    padding: 0;
+  }
+  .vkb-key:active, .vkb-key.pressed {
+    background: rgba(251, 146, 60, 0.72);
+    transform: scale(0.95);
+  }
+  .vkb-key.fn {
+    flex: 1.45;
+    background: rgba(70, 80, 102, 0.65);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .vkb-key.fn.active {
+    background: rgba(234, 88, 12, 0.85);
+    border-color: #FDBA74;
+  }
+  .vkb-key.space {
+    flex: 4.5;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .vkb-key.enter {
+    flex: 1.85;
+    background: rgba(148, 163, 184, 0.5);
+  }
+  @media (max-width: 480px) {
+    .vkb-key { height: 58px; font-size: 30px; border-radius: 5px; }
+    .vkb-row { gap: 2px; }
+    .vkb-key.fn { font-size: 20px; }
+    .vkb-key.space { font-size: 17px; }
+  }
+  @media (orientation: landscape) {
+    .vkb-window {
+      width: min(560px, 96vw);
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      border-radius: 14px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .vkb-window { bottom: 2px; padding: 3px 2px 3px; gap: 2px; }
+    .vkb-key { height: 46px; font-size: 26px; border-radius: 5px; }
+    .vkb-row { gap: 2px; }
+    .vkb-key.fn { font-size: 18px; }
+    .vkb-key.space { font-size: 16px; }
+  }
+  @media print {
+    .vkb-window { display: none !important; }
+  }
+  .titlebar, .ribbon-tabs, .ribbon-body, .statusbar, .tr-glass-popup { touch-action: manipulation; }
+  .desk-scroll { touch-action: pan-x pan-y; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 38px;
+    right: 16px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #1E293B;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    animation: fadeIn 0.16s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .autosave-wrap, .cmd-search { display: none; }
+    .side-pane, .review-pane {
+      position: absolute;
+      top: 0; bottom: 0;
+      box-shadow: 0 0 24px rgba(0,0,0,0.22);
+    }
+    .side-pane { left: 0; }
+    .review-pane { right: 0; }
+    .page { width: 100%; min-height: 0; padding: 32px 26px; }
+    .ruler { width: 100%; }
+  }
+
+  /* Print */
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff !important; overflow: visible !important; }
+    .titlebar, .ribbon-tabs, .ribbon-body, .ruler-wrap, .side-pane, .review-pane, .statusbar, .backstage, .modal-backdrop, .toast-wrap, .popover {
+      display: none !important;
+    }
+    .app, .workspace, .editor-column, .desk-scroll, .zoom-stage {
+      display: block !important;
+      overflow: visible !important;
+      height: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      transform: none !important;
+      background: #fff !important;
+    }
+    .page {
+      box-shadow: none !important;
+      margin: 0 !important;
+      width: 100% !important;
+      min-height: auto !important;
+      border: none !important;
+      padding: 12mm !important;
+    }
+    .page-break-marker::after { display: none !important; }
+    .page-break-marker { border: none !important; page-break-after: always !important; }
+  }
+  /* Floating Mini Formatting Toolbar (appears when selecting text in editor) */
+  .wc-mini-tb {
+    position: fixed;
+    z-index: 1265;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    max-width: min(360px, 94vw);
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    touch-action: manipulation;
+  }
+  body.dark-ui .wc-mini-tb {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #F1F5F9;
+  }
+  #editor { -webkit-touch-callout: none; }
+  .wc-mini-tb.open { display: flex; }
+  .wc-mini-btn {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(148, 163, 184, 0.14);
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wc-mini-btn:active, .wc-mini-btn.active {
+    background: #EA580C;
+    color: #fff;
+    border-color: #FB923C;
+  }
+  .wc-mini-sel {
+    height: 28px;
+    max-width: 112px;
+    padding: 0 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(148, 163, 184, 0.12);
+    color: inherit;
+    font-size: 12px;
+  }
+  body.dark-ui .wc-mini-sel option { background: #0F172A; color: #F1F5F9; }
+  .wc-mini-color {
+    width: 28px;
+    height: 28px;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    cursor: pointer;
+  }
+  /* Full-screen Scrolling Zoomable Print Preview Overlay */
+  .wc-pp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    flex-direction: column;
+    background: #1E293B;
+    color: #F8FAFC;
+  }
+  .wc-pp-overlay.open { display: flex; }
+  .wc-pp-corner {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 1510;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    touch-action: manipulation;
+  }
+  .wc-pp-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    color: #F8FAFC;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .wc-pp-btn:hover { background: rgba(255, 255, 255, 0.26); }
+  .wc-pp-btn:active { transform: scale(0.94); }
+  .wc-pp-btn.primary {
+    background: rgba(234, 88, 12, 0.65);
+    border-color: rgba(253, 186, 116, 0.55);
+  }
+  .wc-pp-btn.primary:hover { background: rgba(234, 88, 12, 0.85); }
+  .wc-pp-btn.close {
+    background: rgba(220, 38, 38, 0.65);
+    border-color: rgba(252, 165, 165, 0.55);
+  }
+  .wc-pp-btn.close:hover { background: rgba(220, 38, 38, 0.88); }
+  .wc-pp-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 16px 10px 40px;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wc-pp-stage {
+    position: relative;
+    margin: 0 auto;
+  }
+  .wc-pp-stage > .wc-pp-sheet {
+    transform-origin: top left;
+  }
+  .wc-pp-sheet {
+    width: 794px;
+    min-height: 1123px;
+    background: #FFFFFF;
+    color: #111827;
+    padding: 64px 72px;
+    box-sizing: border-box;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    word-wrap: break-word;
+  }
+  .wc-pp-sheet img { max-width: 100%; }
+  .wc-pp-sheet table { border-collapse: collapse; width: 100%; }
+  .wc-pp-sheet td, .wc-pp-sheet th { border: 1px solid #cbd5e1; padding: 6px; }
+  @media print { .wc-pp-overlay { display: none !important; } }
+  
+  </style>
+</head>
+<body>
+  <header class="wck-bar">
+    <div class="wck-title">WordCraft Keyboard</div>
+    <div class="wck-actions">
+      <button type="button" class="wck-btn" id="wckCopyBtn">Copy</button>
+      <button type="button" class="wck-btn" id="wckClearBtn">Clear</button>
+      <button type="button" class="wck-btn" id="btnToggleVkb">Keyboard</button>
+    </div>
+  </header>
+
+  <main class="wck-stage">
+    <div id="editor" contenteditable="true" inputmode="none" virtualkeyboardpolicy="manual" spellcheck="false"></div>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- === EXACT WORDCRAFT VIRTUAL KEYBOARD HTML (UNMODIFIED) === -->
+  <div class="vkb-window open" id="vkbWindow" role="application" aria-label="Floating Virtual Keyboard" style="--vkb-alpha: 0.52;">
+  <div class="vkb-grip" id="vkbGrip">
+    <div class="vkb-alpha-wrap" title="Keyboard transparency">
+      <span>Opacity</span>
+      <input type="range" id="vkbAlphaSlider" min="15" max="95" value="52">
+    </div>
+    <div class="vkb-grip-bar" title="Drag to move keyboard"></div>
+    <button type="button" class="vkb-lang-btn" id="vkbLangBtn" title="Switch keyboard language (EN / Tamil / Hindi / Telugu)">EN</button>
+    <button type="button" class="vkb-lang-btn" id="vkbMicTopBtn" title="Voice typing" aria-label="Voice typing" style="padding:3px 7px;">🎤</button>
+    <button type="button" class="vkb-close" id="vkbCloseBtn" title="Hide Keyboard">×</button>
+  </div>
+  <div class="vkb-voice-bar" id="vkbVoiceBar">
+    <span class="vkb-voice-dot"></span>
+    <span class="vkb-voice-text" id="vkbVoiceText">Tap 🎤 to start voice typing</span>
+    <button type="button" class="vkb-voice-stop" id="vkbVoiceStopBtn">Stop</button>
+  </div>
+  <div class="vkb-suggest-bar" id="vkbSuggestBar" role="listbox" aria-label="Word suggestions"><button type="button" class="vkb-suggest-chip" data-sg="Hello">Hello</button><button type="button" class="vkb-suggest-chip" data-sg="Thank">Thank</button><button type="button" class="vkb-suggest-chip" data-sg="Please">Please</button><button type="button" class="vkb-suggest-chip" data-sg="I">I</button></div>
+  <div id="vkbKeys">
+      <div class="vkb-row">
+        <button type="button" class="vkb-key" data-vk="q">q</button><button type="button" class="vkb-key" data-vk="w">w</button><button type="button" class="vkb-key" data-vk="e">e</button><button type="button" class="vkb-key" data-vk="r">r</button><button type="button" class="vkb-key" data-vk="t">t</button><button type="button" class="vkb-key" data-vk="y">y</button><button type="button" class="vkb-key" data-vk="u">u</button><button type="button" class="vkb-key" data-vk="i">i</button><button type="button" class="vkb-key" data-vk="o">o</button><button type="button" class="vkb-key" data-vk="p">p</button>
+      </div>
+    
+      <div class="vkb-row">
+        <button type="button" class="vkb-key" data-vk="a">a</button><button type="button" class="vkb-key" data-vk="s">s</button><button type="button" class="vkb-key" data-vk="d">d</button><button type="button" class="vkb-key" data-vk="f">f</button><button type="button" class="vkb-key" data-vk="g">g</button><button type="button" class="vkb-key" data-vk="h">h</button><button type="button" class="vkb-key" data-vk="j">j</button><button type="button" class="vkb-key" data-vk="k">k</button><button type="button" class="vkb-key" data-vk="l">l</button>
+      </div>
+    
+      <div class="vkb-row">
+        <button type="button" class="vkb-key fn " data-vk="SHIFT">⇧</button><button type="button" class="vkb-key" data-vk="z">z</button><button type="button" class="vkb-key" data-vk="x">x</button><button type="button" class="vkb-key" data-vk="c">c</button><button type="button" class="vkb-key" data-vk="v">v</button><button type="button" class="vkb-key" data-vk="b">b</button><button type="button" class="vkb-key" data-vk="n">n</button><button type="button" class="vkb-key" data-vk="m">m</button><button type="button" class="vkb-key fn" data-vk="BKSP">⌫</button>
+      </div>
+    
+      <div class="vkb-row">
+        <button type="button" class="vkb-key fn" data-vk="123">123</button><button type="button" class="vkb-key fn" data-vk="EMOJI">😊</button><button type="button" class="vkb-key space" data-vk="SPACE">EN</button><button type="button" class="vkb-key enter" data-vk="ENTER">↵</button>
+      </div>
+    </div>
+</div>
+
+  <script>
+  (() => {
+    // Minimal standalone shims so the untouched WordCraft keyboard code runs identically
+    const editor = document.getElementById('editor');
+    const toastWrap = document.getElementById('toastWrap');
+    const fontFamilySelect = null;
+    let savedRange = null;
+
+    function toast(msg) {
+      if (!toastWrap) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      toastWrap.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+
+    function saveSelection() {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+        savedRange = sel.getRangeAt(0).cloneRange();
+      }
+    }
+
+    function restoreSelection() {
+      if (!savedRange) return;
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+    }
+
+    function scheduleSave() {
+      try { localStorage.setItem('wordcraft_kb_standalone_text', editor.innerHTML); } catch (_) {}
+    }
+
+    try {
+      const prev = localStorage.getItem('wordcraft_kb_standalone_text');
+      if (prev) editor.innerHTML = prev;
+    } catch (_) {}
+
+    // Host bar buttons
+    const copyBtn = document.getElementById('wckCopyBtn');
+    const clearBtn = document.getElementById('wckClearBtn');
+    const showBtn = document.getElementById('btnToggleVkb');
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const text = editor.innerText || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('Copied text'));
+        } else {
+          toast('Ready to copy');
+        }
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        editor.innerHTML = '';
+        scheduleSave();
+        editor.focus();
+        toast('Cleared');
+      });
+    }
+    if (showBtn) {
+      showBtn.addEventListener('click', () => {
+        const win = document.getElementById('vkbWindow');
+        if (!win) return;
+        win.classList.toggle('open');
+        if (win.classList.contains('open')) {
+          editor.focus();
+        }
+      });
+    }
+
+    // Ensure voice bar starts OFF on load
+    const initVoiceBar = document.getElementById('vkbVoiceBar');
+    if (initVoiceBar) initVoiceBar.classList.remove('active');
+
+    // Focus editor so caret is ready right away
+    editor.addEventListener('mouseup', saveSelection);
+    editor.addEventListener('keyup', saveSelection);
+    editor.addEventListener('input', saveSelection);
+    setTimeout(() => {
+      const win = document.getElementById('vkbWindow');
+      if (win) win.classList.add('open');
+    }, 80);
+
+    /* === EXACT WORDCRAFT VIRTUAL KEYBOARD JS (UNMODIFIED) === */
+    // Floating Transparent Virtual Keyboard
+  const vkbWindow = document.getElementById('vkbWindow');
+  const vkbKeys = document.getElementById('vkbKeys');
+  const vkbGrip = document.getElementById('vkbGrip');
+  const vkbAlphaSlider = document.getElementById('vkbAlphaSlider');
+
+  let vkbShift = true;
+  let vkbLayer = 'abc'; // 'abc' | 'sym' | 'emoji'
+  let vkbLang = 'en';   // 'en' | 'ta' | 'hi' | 'te'
+  let vkbDragging = false;
+  let vkbDragStart = null;
+  let vkbVoiceRec = null;
+  window.__vkbVoiceKeepAlive = false;
+  const _vBarInit = document.getElementById('vkbVoiceBar');
+  if (_vBarInit) _vBarInit.classList.remove('active');
+  const _vTxtInit = document.getElementById('vkbVoiceText');
+  if (_vTxtInit) _vTxtInit.textContent = 'Tap 🎤 to start voice typing';
+
+  const vkbLangBtn = document.getElementById('vkbLangBtn');
+  const vkbLangMeta = {
+    en: { label: 'EN', speech: 'en-IN' },
+    ta: { label: 'தமிழ்', speech: 'ta-IN' },
+    hi: { label: 'हिन्दी', speech: 'hi-IN' },
+    te: { label: 'తెలుగు', speech: 'te-IN' }
+  };
+  const vkbLangOrder = ['en', 'ta', 'hi', 'te'];
+
+  const layouts = {
+    abc: [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['SHIFT','Z','X','C','V','B','N','M','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    ta: [
+      ['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ'],
+      ['க','ங','ச','ஞ','ட','ண','த','ந','ப','ம'],
+      ['SHIFT','ய','ர','ல','வ','ழ','ள','ற','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    ta_shift: [
+      ['ஓ','ஔ','ஃ','ா','ி','ீ','ு','ூ','ெ','ே'],
+      ['ை','ொ','ோ','ௌ','்','ஜ','ஷ','ஸ','ஹ','க்ஷ'],
+      ['SHIFT','ய','ர','ல','வ','ண','ன','ற','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    hi: [
+      ['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ'],
+      ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ'],
+      ['SHIFT','ड','ढ','ण','त','थ','द','ध','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    hi_shift: [
+      ['ा','ि','ी','ु','ू','े','ै','ो','ौ','्'],
+      ['न','प','फ','ब','भ','म','य','र','ल','व'],
+      ['SHIFT','श','ष','स','ह','ं','ँ','ः','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    te: [
+      ['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఎ','ఏ','ఐ','ఒ'],
+      ['క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట','ఠ'],
+      ['SHIFT','డ','ఢ','ణ','త','థ','ద','ధ','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    te_shift: [
+      ['ఓ','ఔ','ా','ి','ీ','ు','ూ','ె','ే','ై'],
+      ['ొ','ో','ౌ','్','న','ప','ఫ','బ','భ','మ'],
+      ['SHIFT','య','ర','ల','వ','శ','ష','స','BKSP'],
+      ['123','EMOJI','SPACE','ENTER']
+    ],
+    sym: [
+      ['1','2','3','4','5','6','7','8','9','0'],
+      ['@','#','₹','%','&','-','+','(',')','/'],
+      ['SHIFT','*','"','\'',':',';','!','?','BKSP'],
+      ['ABC','EMOJI','SPACE','ENTER']
+    ],
+    emoji: [
+      ['😊','😂','❤️','👍','🙏','🎉','🔥','⭐','✅','✨'],
+      ['📄','✍️','📌','💡','📊','📅','📧','🔔','🎯','🚀'],
+      ['😎','🤝','🙌','💪','👏','😍','🤔','👌','BKSP'],
+      ['ABC','123','SPACE','ENTER']
+    ]
+  };
+
+  const getActiveVkbRows = () => {
+    if (vkbLayer === 'sym') return layouts.sym;
+    if (vkbLayer === 'emoji') return layouts.emoji;
+    if (vkbLang === 'en') return layouts.abc;
+    if (vkbLang === 'ta') return vkbShift ? layouts.ta_shift : layouts.ta;
+    if (vkbLang === 'hi') return vkbShift ? layouts.hi_shift : layouts.hi;
+    if (vkbLang === 'te') return vkbShift ? layouts.te_shift : layouts.te;
+    return layouts.abc;
+  };
+
+  const setVkbLang = (lang, quiet = false) => {
+    if (!vkbLangMeta[lang]) return;
+    vkbLang = lang;
+    vkbLayer = 'abc';
+    vkbShift = false;
+    if (vkbLangBtn) vkbLangBtn.textContent = vkbLangMeta[lang].label;
+    renderVkb();
+    if (window.__vkbVoiceKeepAlive && vkbVoiceRec) {
+      const langFonts = { en: '', ta: "'Noto Sans Tamil', sans-serif", hi: "'Noto Sans Devanagari', sans-serif", te: "'Noto Sans Telugu', sans-serif" };
+      window.__vkbVoiceTarget = { code: lang, name: vkbLangMeta[lang].label, font: langFonts[lang] || '' };
+      const vTxt = document.getElementById('vkbVoiceText');
+      if (vTxt) vTxt.textContent = `Listening (${vkbLangMeta[lang].label}) — tap Stop when done`;
+      try { vkbVoiceRec.stop(); } catch (_) {}
+    }
+    if (!quiet) toast('Keyboard: ' + vkbLangMeta[lang].label);
+  };
+
+  const renderVkb = () => {
+    const rows = getActiveVkbRows();
+    const spaceLabel = vkbLangMeta[vkbLang].label;
+    vkbKeys.innerHTML = rows.map(row => `
+      <div class="vkb-row">
+        ${row.map(k => {
+          if (k === 'SHIFT') return `<button type="button" class="vkb-key fn ${vkbShift ? 'active' : ''}" data-vk="SHIFT">${vkbLang === 'en' ? '⇧' : 'More'}</button>`;
+          if (k === 'BKSP') return `<button type="button" class="vkb-key fn" data-vk="BKSP">⌫</button>`;
+          if (k === '123') return `<button type="button" class="vkb-key fn" data-vk="123">123</button>`;
+          if (k === 'ABC') return `<button type="button" class="vkb-key fn" data-vk="ABC">${vkbLang === 'en' ? 'ABC' : spaceLabel}</button>`;
+          if (k === 'EMOJI') return `<button type="button" class="vkb-key fn" data-vk="EMOJI">😊</button>`;
+          if (k === 'SPACE') return `<button type="button" class="vkb-key space" data-vk="SPACE">${spaceLabel}</button>`;
+          if (k === 'MIC') return ``;
+          if (k === 'ENTER') return `<button type="button" class="vkb-key enter" data-vk="ENTER">↵</button>`;
+          const disp = (vkbLayer === 'abc' && vkbLang === 'en' && !vkbShift) ? k.toLowerCase() : k;
+          return `<button type="button" class="vkb-key" data-vk="${disp}">${disp}</button>`;
+        }).join('')}
+      </div>
+    `).join('');
+
+    vkbKeys.querySelectorAll('.vkb-key').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); // Keep cursor/focus inside editor!
+        const val = btn.dataset.vk;
+        if (val === 'SHIFT') { vkbShift = !vkbShift; renderVkb(); return; }
+        if (val === '123') { vkbLayer = 'sym'; renderVkb(); return; }
+        if (val === 'ABC') { vkbLayer = 'abc'; renderVkb(); return; }
+        if (val === 'EMOJI') { vkbLayer = vkbLayer === 'emoji' ? 'abc' : 'emoji'; renderVkb(); return; }
+        if (val === 'MIC') {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { toast('Voice typing is not supported in this browser'); return; }
+          const vBar = document.getElementById('vkbVoiceBar');
+          const vTxt = document.getElementById('vkbVoiceText');
+          const vStop = document.getElementById('vkbVoiceStopBtn');
+
+          const stopVoiceManually = () => {
+            window.__vkbVoiceKeepAlive = false;
+            if (vkbVoiceRec) {
+              try { vkbVoiceRec.stop(); } catch (_) {}
+              vkbVoiceRec = null;
+            }
+            if (vBar) vBar.classList.remove('active');
+            toast('Voice typing stopped');
+          };
+
+          if (vStop) vStop.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); stopVoiceManually(); };
+
+          if (window.__vkbVoiceKeepAlive || vkbVoiceRec) {
+            stopVoiceManually();
+            return;
+          }
+
+          const insertVoiceText = (str, targetFont) => {
+            const clean = (str || '').trim();
+            if (!clean) return;
+            const piece = clean + ' ';
+            const node = targetFont ? document.createElement('span') : document.createTextNode(piece);
+            if (targetFont) {
+              node.style.fontFamily = targetFont;
+              node.textContent = piece;
+            }
+            let placed = false;
+            try {
+              if (savedRange && editor.contains(savedRange.startContainer)) {
+                const r = savedRange.cloneRange();
+                r.deleteContents();
+                r.insertNode(node);
+                const nr = document.createRange();
+                nr.setStartAfter(node);
+                nr.collapse(true);
+                savedRange = nr;
+                const sel = window.getSelection();
+                if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+                placed = true;
+              }
+            } catch (_) {}
+            if (!placed) {
+              let lastBlock = editor.lastElementChild;
+              if (!lastBlock || !/^(P|DIV|H1|H2|H3|H4|LI)$/.test(lastBlock.tagName)) {
+                lastBlock = document.createElement('p');
+                editor.appendChild(lastBlock);
+              }
+              if (lastBlock.innerHTML === '<br>' || lastBlock.innerHTML === '<br/>') lastBlock.innerHTML = '';
+              lastBlock.appendChild(node);
+              try {
+                const nr = document.createRange();
+                nr.setStartAfter(node);
+                nr.collapse(true);
+                savedRange = nr;
+                const sel = window.getSelection();
+                if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+              } catch (_) {}
+            }
+            onDocChanged();
+          };
+
+          const langFonts = {
+            en: '',
+            ta: "'Noto Sans Tamil', sans-serif",
+            hi: "'Noto Sans Devanagari', sans-serif",
+            te: "'Noto Sans Telugu', sans-serif"
+          };
+
+          const startVoiceCapture = (targetCode, targetName, targetFont) => {
+            window.__vkbVoiceKeepAlive = true;
+            window.__vkbVoiceTarget = { code: targetCode, name: targetName, font: targetFont };
+            if (vBar) vBar.classList.add('active');
+            if (vTxt) vTxt.textContent = `Listening (${targetName}) — tap Stop when done`;
+
+            const spawnRec = () => {
+              if (!window.__vkbVoiceKeepAlive) return;
+              const rec = new SR();
+              vkbVoiceRec = rec;
+              rec.lang = vkbLangMeta[vkbLang].speech;
+              rec.continuous = true;
+              rec.interimResults = true;
+              rec.maxAlternatives = 1;
+
+              rec.onresult = (ev) => {
+                let interim = '';
+                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                  const res = ev.results[i];
+                  const t = (res[0] && res[0].transcript) ? res[0].transcript : '';
+                  if (res.isFinal) {
+                    const spoken = t.trim();
+                    if (!spoken) continue;
+                    if (window.__isVoiceCmdOn && window.__isVoiceCmdOn() && window.__tryRunVoiceCommand && window.__tryRunVoiceCommand(spoken)) {
+                      if (vTxt) vTxt.textContent = `Command: "${spoken}"`;
+                      continue;
+                    }
+                    const tgt = window.__vkbVoiceTarget || { code: vkbLang, name: vkbLangMeta[vkbLang].label, font: langFonts[vkbLang] || '' };
+                    insertVoiceText(spoken, tgt.font || '');
+                    if (vTxt) vTxt.textContent = `Added: "${spoken}"`;
+                  } else {
+                    interim += t;
+                  }
+                }
+                if (interim && vTxt) vTxt.textContent = 'Hearing: ' + interim;
+              };
+
+              rec.onerror = (ev) => {
+                if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture') {
+                  window.__vkbVoiceKeepAlive = false;
+                  vkbVoiceRec = null;
+                  if (vBar) vBar.classList.remove('active');
+                  toast('Microphone permission denied or unavailable');
+                }
+              };
+
+              rec.onend = () => {
+                vkbVoiceRec = null;
+                if (window.__vkbVoiceKeepAlive) {
+                  setTimeout(() => { if (window.__vkbVoiceKeepAlive) spawnRec(); }, 180);
+                } else {
+                  if (vBar) vBar.classList.remove('active');
+                }
+              };
+
+              try {
+                rec.start();
+              } catch (_) {
+                window.__vkbVoiceKeepAlive = false;
+                vkbVoiceRec = null;
+                if (vBar) vBar.classList.remove('active');
+              }
+            };
+            spawnRec();
+          };
+
+          startVoiceCapture(vkbLang, vkbLangMeta[vkbLang].label, langFonts[vkbLang] || '');
+          return;
+        }
+        const activeInp = document.activeElement;
+        if (activeInp && (activeInp.id === 'docTitleInput' || activeInp.id === 'trInputText' || activeInp.id === 'trOutputText')) {
+          const s = activeInp.selectionStart ?? activeInp.value.length;
+          const ePos = activeInp.selectionEnd ?? s;
+          if (val === 'BKSP') {
+            if (s !== ePos) { activeInp.value = activeInp.value.slice(0, s) + activeInp.value.slice(ePos); activeInp.setSelectionRange(s, s); }
+            else if (s > 0) { activeInp.value = activeInp.value.slice(0, s - 1) + activeInp.value.slice(ePos); activeInp.setSelectionRange(s - 1, s - 1); }
+          } else if (val === 'SPACE') {
+            activeInp.value = activeInp.value.slice(0, s) + ' ' + activeInp.value.slice(ePos);
+            activeInp.setSelectionRange(s + 1, s + 1);
+          } else if (val === 'ENTER') {
+            activeInp.blur();
+          } else {
+            activeInp.value = activeInp.value.slice(0, s) + val + activeInp.value.slice(ePos);
+            activeInp.setSelectionRange(s + val.length, s + val.length);
+            if (vkbLayer === 'abc' && vkbLang === 'en' && vkbShift) { vkbShift = false; renderVkb(); }
+          }
+          activeInp.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
+        restoreSelection();
+        if (val === 'BKSP') document.execCommand('delete', false, null);
+        else if (val === 'SPACE') document.execCommand('insertText', false, ' ');
+        else if (val === 'ENTER') document.execCommand('insertParagraph', false, null);
+        else {
+          document.execCommand('insertText', false, val);
+          if (vkbLayer === 'abc' && vkbLang === 'en' && vkbShift) { vkbShift = false; renderVkb(); }
+        }
+        saveSelection();
+        onDocChanged();
+        if (window.__updateVkbSuggestions) window.__updateVkbSuggestions();
+      });
+    });
+  };
+
+  const vkbMicTopBtn = document.getElementById('vkbMicTopBtn');
+  if (vkbMicTopBtn) {
+    vkbMicTopBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Voice typing is not supported in this browser'); return; }
+      const vBar = document.getElementById('vkbVoiceBar');
+      const vTxt = document.getElementById('vkbVoiceText');
+      const vStop = document.getElementById('vkbVoiceStopBtn');
+      const stopVoiceManually = () => {
+        window.__vkbVoiceKeepAlive = false;
+        if (vkbVoiceRec) { try { vkbVoiceRec.stop(); } catch (_) {} vkbVoiceRec = null; }
+        if (vBar) vBar.classList.remove('active');
+        toast('Voice typing stopped');
+      };
+      if (vStop) vStop.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); stopVoiceManually(); };
+      if (window.__vkbVoiceKeepAlive || vkbVoiceRec) { stopVoiceManually(); return; }
+      const langFonts = {
+        en: 'Calibri, Inter, Arial, sans-serif',
+        ta: "'Noto Sans Tamil', sans-serif",
+        hi: "'Noto Sans Devanagari', sans-serif",
+        te: "'Noto Sans Telugu', sans-serif"
+      };
+      const targetCode = vkbLang || 'en';
+      const targetName = (vkbLangMeta[targetCode] && vkbLangMeta[targetCode].label) || 'EN';
+      const targetFont = langFonts[targetCode] || '';
+      window.__vkbVoiceTarget = { code: targetCode, name: targetName, font: targetFont };
+      const startRec = () => {
+        if (!window.__vkbVoiceKeepAlive) return;
+        const t = window.__vkbVoiceTarget || { code: targetCode, name: targetName, font: targetFont };
+        const rec = new SR();
+        rec.lang = t.code === 'ta' ? 'ta-IN' : t.code === 'hi' ? 'hi-IN' : t.code === 'te' ? 'te-IN' : 'en-IN';
+        rec.continuous = true;
+        rec.interimResults = true;
+        vkbVoiceRec = rec;
+        let lastFinalIdx = 0;
+        rec.onresult = (ev) => {
+          let newFinal = '';
+          let interim = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            const tr = ev.results[i][0].transcript || '';
+            if (ev.results[i].isFinal) {
+              if (i >= lastFinalIdx) { newFinal += tr + ' '; lastFinalIdx = i + 1; }
+            } else { interim += tr; }
+          }
+          if (newFinal.trim()) {
+            const cur = window.__vkbVoiceTarget || t;
+            const piece = newFinal.trim() + ' ';
+            const node = cur.font ? document.createElement('span') : document.createTextNode(piece);
+            if (cur.font) { node.style.fontFamily = cur.font; node.textContent = piece; }
+            let placed = false;
+            try {
+              if (savedRange && editor.contains(savedRange.startContainer)) {
+                const r = savedRange.cloneRange();
+                r.deleteContents();
+                r.insertNode(node);
+                const nr = document.createRange();
+                nr.setStartAfter(node);
+                nr.collapse(true);
+                savedRange = nr;
+                const sel = window.getSelection();
+                if (sel) { sel.removeAllRanges(); sel.addRange(nr); }
+                placed = true;
+              }
+            } catch (_) {}
+            if (!placed) {
+              let lastBlock = editor.lastElementChild;
+              if (!lastBlock || !/^(P|DIV|H1|H2|H3|H4|LI)$/.test(lastBlock.tagName)) {
+                lastBlock = document.createElement('p');
+                editor.appendChild(lastBlock);
+              }
+              if (lastBlock.innerHTML === '<br>' || lastBlock.innerHTML === '<br/>') lastBlock.innerHTML = '';
+              lastBlock.appendChild(node);
+            }
+            if (typeof updateCounts === 'function') updateCounts();
+            if (typeof scheduleSave === 'function') scheduleSave();
+            if (vTxt) vTxt.textContent = `Listening (${cur.name}) — tap Stop when done`;
+          } else if (interim.trim() && vTxt) {
+            vTxt.textContent = `(${t.name}) ${interim.trim()}`;
+          }
+        };
+        rec.onerror = (ev) => {
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            stopVoiceManually();
+            toast('Microphone permission denied');
+          }
+        };
+        rec.onend = () => {
+          if (window.__vkbVoiceKeepAlive) {
+            setTimeout(startRec, 120);
+          } else {
+            vkbVoiceRec = null;
+            if (vBar) vBar.classList.remove('active');
+          }
+        };
+        try { rec.start(); } catch (_) { setTimeout(() => { if (window.__vkbVoiceKeepAlive) startRec(); }, 250); }
+      };
+      window.__vkbVoiceKeepAlive = true;
+      if (vBar) vBar.classList.add('active');
+      if (vTxt) vTxt.textContent = `Listening (${targetName}) — tap Stop when done`;
+      startRec();
+    });
+  }
+  if (vkbLangBtn) {
+    vkbLangBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = vkbLangOrder.indexOf(vkbLang);
+      const next = vkbLangOrder[(idx + 1) % vkbLangOrder.length];
+      setVkbLang(next);
+    });
+  }
+
+  // Expose helper so fontFamilySelect can auto-switch virtual keyboard language
+  window.__setVkbLangForFont = (fontStack) => {
+    const f = (fontStack || '').toLowerCase();
+    if (f.includes('tamil') || f.includes('catamaran') || f.includes('arima') || f.includes('kavivanar')) setVkbLang('ta', true);
+    else if (f.includes('devanagari') || f.includes('hind') || f.includes('rozha') || f.includes('poppins')) setVkbLang('hi', true);
+    else if (f.includes('telugu') || f.includes('mandali') || f.includes('ramabhadra')) setVkbLang('te', true);
+    else setVkbLang('en', true);
+  };
+
+  renderVkb();
+
+  const getNoOsKbTargets = () => [
+    editor,
+    document.getElementById('docTitleInput'),
+    document.getElementById('trInputText'),
+    document.getElementById('trOutputText')
+  ].filter(Boolean);
+
+  const hideOsKeyboard = () => {
+    if (navigator.virtualKeyboard && navigator.virtualKeyboard.hide) {
+      try { navigator.virtualKeyboard.hide(); } catch (_) {}
+    }
+  };
+
+  const syncNativeKeyboard = (vkbOpen) => {
+    const targets = getNoOsKbTargets();
+    if (vkbOpen) {
+      targets.forEach(el => {
+        el.setAttribute('inputmode', 'none');
+        el.setAttribute('virtualkeyboardpolicy', 'manual');
+      });
+      // Hide any already-open OS keyboard when switching to virtual keyboard
+      if (targets.includes(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      hideOsKeyboard();
+    } else {
+      targets.forEach(el => {
+        el.removeAttribute('inputmode');
+        el.removeAttribute('virtualkeyboardpolicy');
+      });
+    }
+  };
+  // Apply immediately on load if the virtual keyboard starts open
+  syncNativeKeyboard(vkbWindow.classList.contains('open'));
+
+  document.getElementById('btnToggleVkb').onclick = () => {
+    const isOpen = vkbWindow.classList.toggle('open');
+    syncNativeKeyboard(isOpen);
+  };
+  document.getElementById('vkbCloseBtn').onclick = () => {
+    vkbWindow.classList.remove('open');
+    syncNativeKeyboard(false);
+  };
+
+  // Extra guard: keep default Android OS keyboard suppressed on editor & Translate text boxes while virtual keyboard is open
+  document.addEventListener('focusin', (e) => {
+    if (!vkbWindow.classList.contains('open')) return;
+    const t = e.target;
+    if (t && getNoOsKbTargets().includes(t)) {
+      t.setAttribute('inputmode', 'none');
+      t.setAttribute('virtualkeyboardpolicy', 'manual');
+      hideOsKeyboard();
+      // Keep Android WebView from popping Gboard after focus
+      setTimeout(hideOsKeyboard, 60);
+    }
+  });
+  vkbAlphaSlider.addEventListener('pointerdown', (e) => e.stopPropagation());
+  vkbAlphaSlider.addEventListener('input', (e) => {
+    vkbWindow.style.setProperty('--vkb-alpha', (e.target.value / 100).toFixed(2));
+  });
+
+  // Drag floating keyboard anywhere over the document
+  vkbGrip.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#vkbAlphaSlider') || e.target.closest('#vkbCloseBtn')) return;
+    e.preventDefault();
+    vkbGrip.setPointerCapture(e.pointerId);
+    const rect = vkbWindow.getBoundingClientRect();
+    vkbWindow.style.left = rect.left + 'px';
+    vkbWindow.style.top = rect.top + 'px';
+    vkbWindow.style.bottom = 'auto';
+    vkbWindow.style.transform = 'none';
+    vkbDragging = true;
+    vkbDragStart = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!vkbDragging || !vkbDragStart) return;
+    const ny = Math.max(48, Math.min(window.innerHeight - 60, vkbDragStart.top + (e.clientY - vkbDragStart.y)));
+    const isLand = window.innerWidth > window.innerHeight;
+    if (isLand) {
+      const nx = Math.max(4, Math.min(window.innerWidth - 120, vkbDragStart.left + (e.clientX - vkbDragStart.x)));
+      vkbWindow.style.left = nx + 'px';
+      vkbWindow.style.right = 'auto';
+    } else {
+      vkbWindow.style.left = '0px';
+      vkbWindow.style.right = '0px';
+    }
+    vkbWindow.style.top = ny + 'px';
+  });
+  document.addEventListener('pointerup', () => { vkbDragging = false; vkbDragStart = null; });
+
+  // Word Suggestions Bar (EN / Tamil / Hindi / Telugu + words from current doc)
+  const vkbSuggestBar = document.getElementById('vkbSuggestBar');
+  const vkbDict = {
+    en: [
+      'Hello','Thank','Please','Good','Morning','Evening','Night','Sorry','Welcome','Dear','Regards','Sincerely',
+      'the','and','for','with','that','this','have','from','will','your','about','would','there','their','what',
+      'when','where','which','could','should','think','because','between','through','after','before','always',
+      'meeting','project','report','document','please','update','tomorrow','today','yesterday','friend','family',
+      'work','office','company','manager','team','message','email','letter','address','number','phone','date',
+      'time','year','month','week','schedule','confirm','approve','review','submit','attached','complete','done',
+      'need','help','want','know','like','make','take','come','going','doing','looking','working','calling',
+      'sending','sharing','writing','reading','learning','using','starting','checking','asking','thanks',
+      'happy','great','nice','best','well','very','really','actually','already','maybe','never','often','soon',
+      'right','left','next','last','first','second','every','other','someone','everyone','something','anything',
+      'everything','nothing','understand','question','answer','important','details','information','summary','notes'
+    ],
+    ta: [
+      'வணக்கம்','நன்றி','நான்','நீங்கள்','நீ','எப்படி','இருக்கீங்க','நல்லா','இருக்கேன்','என்ன','எங்கே',
+      'எப்போது','ஏன்','எது','வருகிறேன்','போகிறேன்','செய்கிறேன்','சாப்பிட்டீங்களா','பேசலாம்','சரி','ஆமாம்',
+      'இல்லை','தெரியாது','தெரியும்','தயவுசெய்து','மன்னிக்கவும்','உதவி','வேண்டும்','வேண்டாம்','இன்று','நாளை',
+      'நேற்று','காலை','மாலை','இரவு','வீடு','அலுவலகம்','வேலை','நேரம்','நாள்','பெயர்','நண்பர்','குடும்பம்',
+      'மகிழ்ச்சி','ரொம்ப','அன்பு','வாழ்த்துக்கள்','கண்டிப்பாக','பார்க்கலாம்','சொல்லுங்கள்','வாருங்கள்','போங்கள்'
+    ],
+    hi: [
+      'नमस्ते','धन्यवाद','मैं','आप','तुम','कैसे','हैं','अच्छा','हूँ','क्या','कहाँ','कब','क्यों','कौन',
+      'जा','आ','रहा','रही','कर','खाना','खाया','ठीक','हाँ','नहीं','पता','कृपया','माफ़','कीजिए','मदद',
+      'चाहिए','आज','कल','सुबह','शाम','रात','घर','काम','ऑफिस','समय','दिन','नाम','दोस्त','परिवार',
+      'खुशी','बहुत','प्यार','बधाई','ज़्यादा','मिलेंगे','बताइए','आइए','सुनिए','समझ','जरूर','शुक्रिया'
+    ],
+    te: [
+      'నమస్కారం','ధన్యవాదాలు','నేను','మీరు','నువ్వు','ఎలా','ఉన్నారు','బాగున్నాను','ఏమి','ఎక్కడ','ఎప్పుడు',
+      'ఎందుకు','ఎవరు','వస్తున్నాను','వెళ్తున్నాను','చేస్తున్నాను','తిన్నారా','మాట్లాడదాం','సరే','అవును',
+      'కాదు','తెలియదు','తెలుసు','దయచేసి','క్షమించండి','సహాయం','కావాలి','వద్దు','ఈరోజు','రేపు','నిన్న',
+      'ఉదయం','సాయంత్రం','రాత్రి','ఇల్లు','పని','ఆఫీస్','సమయం','రోజు','పేరు','స్నేహితుడు','కుటుంబం',
+      'సంతోషం','చాలా','ప్రేమ','శుభాకాంక్షలు','ఖచ్చితంగా','కలుద్దాం','చెప్పండి','రండి','వినండి','అర్థమైంది'
+    ]
+  };
+  const vkbStarters = {
+    en: ['Hello', 'Thank', 'Please', 'I'],
+    ta: ['வணக்கம்', 'நன்றி', 'நான்', 'எப்படி'],
+    hi: ['नमस्ते', 'धन्यवाद', 'मैं', 'आप'],
+    te: ['నమస్కారం', 'ధన్యవాదాలు', 'నేను', 'మీరు']
+  };
+
+  const getCurrentCaretWord = () => {
+    try {
+      const sel = window.getSelection();
+      let range = null;
+      if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+        range = sel.getRangeAt(0);
+      } else if (savedRange && editor.contains(savedRange.startContainer)) {
+        range = savedRange;
+      }
+      if (!range) return '';
+      const pre = range.cloneRange();
+      pre.selectNodeContents(editor);
+      pre.setEnd(range.startContainer, range.startOffset);
+      const before = (pre.toString() || '').replace(/\u00a0/g, ' ');
+      if (!before || /\s$/.test(before)) return '';
+      const m = before.match(/([^\s.,!?;:()\[\]{}"']+)$/);
+      return m ? m[1] : '';
+    } catch (_) { return ''; }
+  };
+
+  const replaceCurrentWord = (word) => {
+    if (!word) return;
+    restoreSelection();
+    try {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+        const prefix = getCurrentCaretWord();
+        if (prefix.length > 0) {
+          const r = sel.getRangeAt(0);
+          if (r.startContainer.nodeType === 3 && r.startOffset >= prefix.length) {
+            const delRange = document.createRange();
+            delRange.setStart(r.startContainer, r.startOffset - prefix.length);
+            delRange.setEnd(r.startContainer, r.startOffset);
+            sel.removeAllRanges();
+            sel.addRange(delRange);
+            document.execCommand('delete', false, null);
+          } else {
+            for (let i = 0; i < prefix.length; i++) {
+              document.execCommand('delete', false, null);
+            }
+          }
+        }
+      }
+      document.execCommand('insertText', false, word + ' ');
+      saveSelection();
+      onDocChanged();
+    } catch (_) {}
+    updateVkbSuggestions();
+  };
+
+  const updateVkbSuggestions = () => {
+    if (!vkbSuggestBar) return;
+    const prefix = getCurrentCaretWord();
+    const lang = vkbLang || 'en';
+    let list = [];
+    if (!prefix) {
+      list = (vkbStarters[lang] || vkbStarters.en).slice(0, 4);
+    } else {
+      const pLow = prefix.toLowerCase();
+      const base = vkbDict[lang] || vkbDict.en;
+      const docWords = Array.from(new Set(
+        (editor.innerText || '').replace(/\u00a0/g, ' ').split(/[\s.,!?;:()\[\]{}"']+/).filter(w => w.length >= 2 && w.toLowerCase() !== pLow)
+      ));
+      const pool = Array.from(new Set([...docWords, ...base]));
+      const starts = pool.filter(w => w.toLowerCase().startsWith(pLow) && w.toLowerCase() !== pLow);
+      const contains = pool.filter(w => !w.toLowerCase().startsWith(pLow) && w.toLowerCase().includes(pLow));
+      list = [...starts, ...contains].slice(0, 4);
+      if (lang === 'en' && /^[A-Z]/.test(prefix)) {
+        list = list.map(w => w.charAt(0).toUpperCase() + w.slice(1));
+      }
+      if (!list.length) list = (vkbStarters[lang] || vkbStarters.en).slice(0, 4);
+    }
+    const html = list.map(w => `<button type="button" class="vkb-suggest-chip" data-sg="${w.replace(/"/g, '&quot;')}">${w}</button>`).join('');
+    if (vkbSuggestBar.innerHTML !== html) {
+      vkbSuggestBar.innerHTML = html;
+    }
+  };
+  if (vkbSuggestBar) {
+    vkbSuggestBar.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.vkb-suggest-chip');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      replaceCurrentWord(btn.dataset.sg);
+    });
+  }
+  window.__updateVkbSuggestions = updateVkbSuggestions;
+  editor.addEventListener('keyup', updateVkbSuggestions);
+  editor.addEventListener('click', updateVkbSuggestions);
+  editor.addEventListener('input', updateVkbSuggestions);
+  if (vkbLangBtn) vkbLangBtn.addEventListener('click', () => setTimeout(updateVkbSuggestions, 30));
+  updateVkbSuggestions();
+
+  // Keep virtual keyboard inside viewport when rotating between portrait & landscape
+  const clampVkbInView = () => {
+    if (!vkbWindow || !vkbWindow.classList.contains('open')) return;
+    const isLand = (window.innerWidth || 0) > (window.innerHeight || 0);
+    if (isLand) {
+      vkbWindow.style.left = '50%';
+      vkbWindow.style.right = 'auto';
+      vkbWindow.style.transform = 'translateX(-50%)';
+    } else {
+      vkbWindow.style.left = '0px';
+      vkbWindow.style.right = '0px';
+      vkbWindow.style.transform = 'none';
+    }
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const rect = vkbWindow.getBoundingClientRect();
+    const minTop = 44;
+    const maxTop = Math.max(minTop, vh - rect.height - 28);
+    if (vh < 500 || rect.bottom > vh - 4 || rect.top < minTop) {
+      vkbWindow.style.top = 'auto';
+      vkbWindow.style.bottom = (vh < 500 ? '4px' : '28px');
+    } else if (vkbWindow.style.top && vkbWindow.style.top !== 'auto') {
+      const curTop = parseFloat(vkbWindow.style.top) || rect.top;
+      vkbWindow.style.top = Math.max(minTop, Math.min(maxTop, curTop)) + 'px';
+    }
+  };
+  window.addEventListener('resize', clampVkbInView);
+  window.addEventListener('orientationchange', () => {
+    clampVkbInView();
+    setTimeout(clampVkbInView, 180);
+    setTimeout(clampVkbInView, 420);
+  });
+  setTimeout(clampVkbInView, 120);
+
+  
+  })();
+  </script>
+</body>
+</html>

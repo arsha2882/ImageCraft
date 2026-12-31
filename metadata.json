@@ -1,0 +1,6 @@
+{
+  "name": "ImageCraft",
+  "description": "Layered photo and graphic studio editor with brushes, blend modes, filters, text, shapes, selections, and local project saving.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
